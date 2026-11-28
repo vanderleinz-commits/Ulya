@@ -2,7 +2,7 @@
 <html lang="id">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ulya � Preview animasi</title>
+<title>Ulya · Preview animasi</title>
 <style>
 *{box-sizing:border-box} body{margin:0;background:#fcf7ee;color:#24201c;font:16px system-ui,sans-serif}
 main{max-width:1000px;margin:auto;padding:clamp(22px,6vw,75px) 24px}
@@ -90,21 +90,20 @@ function drawPeekBody() {
   ctx.scale(peekDirection(),1);
   ctx.translate(-60,0);
   ctx.beginPath();
-  ctx.moveTo(18,62);
-  ctx.bezierCurveTo(17,39,31,24,55,22);
-  ctx.bezierCurveTo(80,19,103,35,109,57);
-  ctx.bezierCurveTo(115,80,95,98,68,99);
-  ctx.bezierCurveTo(43,100,18,88,18,62);
+  ctx.moveTo(15,64);
+  ctx.bezierCurveTo(15,40,34,23,61,23);
+  ctx.bezierCurveTo(89,23,108,41,108,63);
+  ctx.bezierCurveTo(108,84,90,97,66,97);
+  ctx.bezierCurveTo(48,97,40,89,29,92);
+  ctx.bezierCurveTo(22,94,15,99,9,94);
+  ctx.bezierCurveTo(7,92,10,91,13,89);
+  ctx.bezierCurveTo(21,84,15,74,15,64);
   ctx.closePath();
   ctx.fillStyle = '#ffedd3';
   ctx.fill();
   ctx.lineWidth = 2.6;
   ctx.strokeStyle = '#402b32';
   ctx.stroke();
-  ellipse(89.5,81.5,6.5,3.5,'#f49981');
-  ellipse(18.5,69.5,10.5,8.5,'#ffd7ae');
-  ellipse(18.5,69.5,10.5,8.5,'#402b32',2.4);
-  curve(19,62,22,65,22,68,'#402b32',2.4);
   ctx.restore();
 }
 function drawBody() {
@@ -163,8 +162,8 @@ function draw(t) {
   }
   drawBody();
   if (peek) {
-    ctx.translate(60 + peekDirection()*4,62);
-    ctx.scale(.76,.76);
+    ctx.translate(60 + peekDirection()*3,61);
+    ctx.scale(.78,.78);
     ctx.translate(-60,-60);
   }
   curve(26,35,31,30,36,31,'#f3b948',2.3);

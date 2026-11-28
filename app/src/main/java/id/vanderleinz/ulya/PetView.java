@@ -97,8 +97,8 @@ final class PetView extends View {
 
         drawBody(canvas);
         if (style == PetStyle.PEEK) {
-            canvas.translate(peekDirection() * 4f, 2f);
-            canvas.scale(.76f, .76f, CENTER, 60f);
+            canvas.translate(peekDirection() * 3f, 1f);
+            canvas.scale(.78f, .78f, CENTER, CENTER);
         }
         drawUlya(canvas, elapsed, reacting, asleep || blinking);
         canvas.restore();
@@ -151,24 +151,19 @@ final class PetView extends View {
         canvas.save();
         canvas.scale(peekDirection(), 1f, CENTER, CENTER);
         line.reset();
-        line.moveTo(18, 62);
-        line.cubicTo(17, 39, 31, 24, 55, 22);
-        line.cubicTo(80, 19, 103, 35, 109, 57);
-        line.cubicTo(115, 80, 95, 98, 68, 99);
-        line.cubicTo(43, 100, 18, 88, 18, 62);
+        line.moveTo(15, 64);
+        line.cubicTo(15, 40, 34, 23, 61, 23);
+        line.cubicTo(89, 23, 108, 41, 108, 63);
+        line.cubicTo(108, 84, 90, 97, 66, 97);
+        line.cubicTo(48, 97, 40, 89, 29, 92);
+        line.cubicTo(22, 94, 15, 99, 9, 94);
+        line.cubicTo(7, 92, 10, 91, 13, 89);
+        line.cubicTo(21, 84, 15, 74, 15, 64);
         line.close();
         fill(0xffffedd3);
         canvas.drawPath(line, paint);
         stroke(0xff402b32, 2.6f);
         canvas.drawPath(line, paint);
-
-        fill(0xfff49981);
-        canvas.drawOval(83, 78, 96, 85, paint);
-        fill(0xffffd7ae);
-        canvas.drawOval(8, 61, 29, 78, paint);
-        stroke(0xff402b32, 2.4f);
-        canvas.drawOval(8, 61, 29, 78, paint);
-        curve(canvas, 19, 62, 22, 65, 22, 68);
         canvas.restore();
     }
 
