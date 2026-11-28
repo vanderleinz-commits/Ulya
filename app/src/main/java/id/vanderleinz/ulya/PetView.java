@@ -9,6 +9,7 @@ import android.view.View;
 
 final class PetView extends View {
     private static final float CENTER = 60f;
+    private static final int ORIGINAL_PEACH = 0xffffe2bf;
 
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path line = new Path();
@@ -84,14 +85,21 @@ final class PetView extends View {
         }
         if (!staticPreview) {
             float bob = dragging ? -3f : (float) Math.sin(elapsed / 480.0) * (asleep ? 1.4f : 3f);
+            // The larger badge needs extra clearance in the unscaled dashboard preview.
+            if (!floating && style == PetStyle.POCKET_BADGE) bob *= .16f;
             canvas.translate(0, bob);
             if (reacting && !dragging) {
                 float bounce = Math.max(0, 1f - (now - lastTouch) / 380f);
-                canvas.rotate((float) Math.sin((now - lastTouch) / 48.0) * bounce * 8, CENTER, 58);
+                float pivotY = style == PetStyle.POCKET_BADGE ? CENTER : 58;
+                canvas.rotate((float) Math.sin((now - lastTouch) / 48.0) * bounce * 8, CENTER, pivotY);
             }
         }
 
         drawBody(canvas);
+        if (style == PetStyle.PEEK) {
+            canvas.translate(peekDirection() * 4f, 2f);
+            canvas.scale(.76f, .76f, CENTER, 60f);
+        }
         drawUlya(canvas, elapsed, reacting, asleep || blinking);
         canvas.restore();
 
@@ -102,6 +110,10 @@ final class PetView extends View {
 
     private void drawBody(Canvas canvas) {
         if (style == PetStyle.CLASSIC) return;
+        if (style == PetStyle.PEEK) {
+            drawPeekBody(canvas);
+            return;
+        }
 
         line.reset();
         switch (style) {
@@ -115,18 +127,12 @@ final class PetView extends View {
                 line.cubicTo(51, 85, 47, 89, 36, 91);
                 line.cubicTo(18, 94, 4, 81, 7, 60);
                 break;
-            case PEEK:
-                float side = peekingFromRight ? -1f : 1f;
-                line.moveTo(60 - side * 54, 26);
-                line.cubicTo(60 + side * 6, 26, 60 + side * 53, 40, 60 + side * 53, 61);
-                line.cubicTo(60 + side * 53, 86, 60 + side * 6, 99, 60 - side * 54, 99);
-                break;
             case POCKET_BADGE:
-                line.addCircle(60, 59, 55, Path.Direction.CW);
+                line.addCircle(CENTER, CENTER, 58, Path.Direction.CW);
                 break;
         }
         line.close();
-        fill(style == PetStyle.POCKET_BADGE ? 0xffffd4a5 : 0xffffedd3);
+        fill(style == PetStyle.POCKET_BADGE ? ORIGINAL_PEACH : 0xffffedd3);
         canvas.drawPath(line, paint);
         stroke(0xff402b32, 2.6f);
         canvas.drawPath(line, paint);
@@ -137,6 +143,35 @@ final class PetView extends View {
         }
     }
 
+    private float peekDirection() {
+        return peekingFromRight ? -1f : 1f;
+    }
+
+    private void drawPeekBody(Canvas canvas) {
+        canvas.save();
+        canvas.scale(peekDirection(), 1f, CENTER, CENTER);
+        line.reset();
+        line.moveTo(18, 62);
+        line.cubicTo(17, 39, 31, 24, 55, 22);
+        line.cubicTo(80, 19, 103, 35, 109, 57);
+        line.cubicTo(115, 80, 95, 98, 68, 99);
+        line.cubicTo(43, 100, 18, 88, 18, 62);
+        line.close();
+        fill(0xffffedd3);
+        canvas.drawPath(line, paint);
+        stroke(0xff402b32, 2.6f);
+        canvas.drawPath(line, paint);
+
+        fill(0xfff49981);
+        canvas.drawOval(83, 78, 96, 85, paint);
+        fill(0xffffd7ae);
+        canvas.drawOval(8, 61, 29, 78, paint);
+        stroke(0xff402b32, 2.4f);
+        canvas.drawOval(8, 61, 29, 78, paint);
+        curve(canvas, 19, 62, 22, 65, 22, 68);
+        canvas.restore();
+    }
+
     private void drawUlya(Canvas canvas, long elapsed, boolean reacting, boolean closed) {
         stroke(0xfff3b948, 2.3f);
         curve(canvas, 26, 35, 31, 30, 36, 31);
@@ -144,6 +179,7 @@ final class PetView extends View {
 
         float gaze = staticPreview ? 0f : (float) Math.sin(elapsed / 1600.0) * 2f;
         if (dragging) gaze = 3f;
+        if (style == PetStyle.PEEK) gaze += peekDirection() * 2.5f;
         drawUlyaLens(canvas, 34, 39, 6, gaze, closed, 0xfff45d47);
         drawUlyaLens(canvas, 86, 81, -6, gaze, closed, 0xff71aa99);
         stroke(0xff71aa99, 4f);
@@ -155,7 +191,7 @@ final class PetView extends View {
 
     private void drawUlyaLens(Canvas canvas, float frameX, float eyeX, float pupilOffset,
                               float gaze, boolean closed, int frameColor) {
-        fill(0xffffe2bf);
+        fill(ORIGINAL_PEACH);
         canvas.drawCircle(frameX, 62, 21, paint);
         fill(0xfffff0d3);
         canvas.drawOval(eyeX - 14, 48, eyeX + 14, 76, paint);

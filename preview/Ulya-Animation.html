@@ -41,6 +41,7 @@ const character = document.querySelector('#character');
 const stage = document.querySelector('.stage');
 const ctx = document.querySelector('canvas').getContext('2d');
 const status = document.querySelector('#status');
+const originalPeach = '#ffe2bf';
 const buttons = [...document.querySelectorAll('[data-mode]')];
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let mode = 'idle', started = 0, pointer = null, moved = false;
@@ -76,9 +77,39 @@ function curve(x,y,cx,cy,ex,ey,color,width) {
   ctx.beginPath(); ctx.moveTo(x,y); ctx.quadraticCurveTo(cx,cy,ex,ey);
   ctx.strokeStyle=color; ctx.lineWidth=width; ctx.lineCap='round'; ctx.stroke();
 }
+function peekDirection() {
+  return pet.offsetLeft > stage.clientWidth / 2 ? -1 : 1;
+}
+function drawPeekBody() {
+  ctx.save();
+  ctx.translate(60,0);
+  ctx.scale(peekDirection(),1);
+  ctx.translate(-60,0);
+  ctx.beginPath();
+  ctx.moveTo(18,62);
+  ctx.bezierCurveTo(17,39,31,24,55,22);
+  ctx.bezierCurveTo(80,19,103,35,109,57);
+  ctx.bezierCurveTo(115,80,95,98,68,99);
+  ctx.bezierCurveTo(43,100,18,88,18,62);
+  ctx.closePath();
+  ctx.fillStyle = '#ffedd3';
+  ctx.fill();
+  ctx.lineWidth = 2.6;
+  ctx.strokeStyle = '#402b32';
+  ctx.stroke();
+  ellipse(89.5,81.5,6.5,3.5,'#f49981');
+  ellipse(18.5,69.5,10.5,8.5,'#ffd7ae');
+  ellipse(18.5,69.5,10.5,8.5,'#402b32',2.4);
+  curve(19,62,22,65,22,68,'#402b32',2.4);
+  ctx.restore();
+}
 function drawBody() {
   const style = character.value;
   if (style === 'frame') return;
+  if (style === 'peek') {
+    drawPeekBody();
+    return;
+  }
   ctx.save();
   ctx.beginPath();
   if (style === 'bean') {
@@ -90,18 +121,11 @@ function drawBody() {
     ctx.bezierCurveTo(72,89,68,85,60,85);
     ctx.bezierCurveTo(51,85,47,89,36,91);
     ctx.bezierCurveTo(18,94,4,81,7,60);
-  } else if (style === 'peek') {
-    const onRight = pet.offsetLeft > stage.clientWidth/2;
-    const side = onRight ? -1 : 1;
-    const x = offset => 60 + side*offset;
-    ctx.moveTo(x(-54),26);
-    ctx.bezierCurveTo(x(6),26,x(53),40,x(53),61);
-    ctx.bezierCurveTo(x(53),86,x(6),99,x(-54),99);
   } else {
-    ctx.arc(60,59,55,0,2*Math.PI);
+    ctx.arc(60,60,58,0,2*Math.PI);
   }
   ctx.closePath();
-  ctx.fillStyle = style === 'badge' ? '#ffd4a5' : '#ffedd3';
+  ctx.fillStyle = style === 'badge' ? originalPeach : '#ffedd3';
   ctx.fill();
   ctx.lineWidth = 2.6;
   ctx.strokeStyle = '#402b32';
@@ -117,18 +141,32 @@ function draw(t) {
   if ((mode==='blink' && age>220) || (mode==='react' && age>1250)) animate('idle');
   const sleep=mode==='sleep', react=mode==='react', closed=sleep || mode==='blink' || (!reducedMotion.matches && t%4200>4050);
   const dragging=pointer && moved;
-  const gaze=dragging ? 3 : reducedMotion.matches ? 0 : Math.sin(t/1600)*2;
+  const badge = character.value === 'badge';
+  const peek = character.value === 'peek';
+  const gaze = (dragging ? 3 : reducedMotion.matches ? 0 : Math.sin(t/1600)*2)
+    + (peek ? peekDirection()*2.5 : 0);
   ctx.setTransform(4,0,0,4,0,0); ctx.clearRect(0,0,120,120);
   ctx.save();
   if (!reducedMotion.matches) {
-    ctx.translate(0,dragging ? -3 : Math.sin(t/480)*(sleep ? 1.4 : 3));
-    if (react) {ctx.translate(60,58);ctx.rotate(Math.sin(age/48)*Math.max(0,1-age/380)*.14);ctx.translate(-60,-58);}
+    const bob = dragging ? -3 : Math.sin(t/480)*(sleep ? 1.4 : 3);
+    ctx.translate(0,badge ? bob*.16 : bob);
+    if (react) {
+      const pivotY = badge ? 60 : 58;
+      ctx.translate(60,pivotY);
+      ctx.rotate(Math.sin(age/48)*Math.max(0,1-age/380)*.14);
+      ctx.translate(-60,-pivotY);
+    }
   }
   drawBody();
+  if (peek) {
+    ctx.translate(60 + peekDirection()*4,62);
+    ctx.scale(.76,.76);
+    ctx.translate(-60,-60);
+  }
   curve(26,35,31,30,36,31,'#f3b948',2.3);
   curve(84,31,89,30,94,35,'#f3b948',2.3);
   for (const [frame,eye,offset,color] of [[34,39,1.5,'#f45d47'],[86,81,-1.5,'#71aa99']]) {
-    ellipse(frame,62,21,21,'#ffe2bf');
+    ellipse(frame,62,21,21,originalPeach);
     ellipse(eye,62,14,14,'#fff0d3');
     const x=eye+offset+gaze;
     if (closed) curve(x-7,62,x,66,x+7,62,'#24201c',2.1);
