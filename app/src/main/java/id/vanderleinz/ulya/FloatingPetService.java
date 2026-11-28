@@ -65,9 +65,9 @@ public final class FloatingPetService extends Service {
     private static final int NOTIFICATION_ID = 10;
     private static final int FOCUS_DONE_ID = 11;
     private static final String FOCUS_CHANNEL = "focus_andi";
-    private static final int INK = 0xff142139;
+    private static final int INK = 0xff402b32;
     private static final int CREAM = 0xfffff6e6;
-    private static final int COCOA = 0xffedaf83;
+    private static final int CORAL = 0xffffa28a;
     private static final int ACTIVE_CONTROL = 0xff236b55;
     private static boolean showing;
 
@@ -158,9 +158,6 @@ public final class FloatingPetService extends Service {
             (settings, key) -> {
                 if (key == null || key.startsWith(NotificationPreferences.APP_PREFIX)) clearAlert();
                 if (NotificationPreferences.AUTO_TUCK.equals(key)) updateTuckedState();
-                if (pet != null && (key == null || NotificationPreferences.GLASSES.equals(key))) {
-                    pet.setGlasses(settings.getBoolean(NotificationPreferences.GLASSES, false));
-                }
                 if (pet != null && (key == null || NotificationPreferences.CHARACTER.equals(key))) {
                     pet.setCharacter(NotificationPreferences.character(settings));
                 }
@@ -314,7 +311,6 @@ public final class FloatingPetService extends Service {
         companion.setFloating();
         SharedPreferences appearance = NotificationPreferences.get(this);
         companion.setCharacter(NotificationPreferences.character(appearance));
-        companion.setGlasses(appearance.getBoolean(NotificationPreferences.GLASSES, false));
         companion.setContentDescription("Ulya. Ketuk untuk menu cepat. Ketuk dua kali untuk musik. Tahan tiga detik untuk menyembunyikan Ulya.");
         companion.setOnClickListener(view -> {
             companion.react();
@@ -343,6 +339,7 @@ public final class FloatingPetService extends Service {
         });
         windows.addView(companion, params);
         pet = companion;
+        pet.setPeekingFromRight(params.x > movementBounds().x / 2);
         createBubble();
         companion.requestApplyInsets();
         PhoneEvents.attach(this);
@@ -400,7 +397,7 @@ public final class FloatingPetService extends Service {
         musicDetails.addView(musicView);
         artistView = newBubbleText(1);
         artistView.setTextSize(11);
-        artistView.setTextColor(0xff4c5e74);
+        artistView.setTextColor(0xff684c48);
         artistView.setPadding(0, 0, 0, 0);
         musicDetails.addView(artistView);
         lyricsButton = newIcon(R.drawable.ic_andi_lyrics, "Tampilkan lirik", false);
@@ -470,7 +467,7 @@ public final class FloatingPetService extends Service {
             if ((selected & (1 << i)) == 0) continue;
             String label = NotificationPreferences.SHORTCUT_LABELS[i];
             ImageButton button = newIcon(icons[i], label, false);
-            int color = shortcuts.size() % 2 == 0 ? 0xff91e4d1 : 0xffd6f4e4;
+            int color = shortcuts.size() % 2 == 0 ? 0xffa8d2bf : 0xffffd4a5;
             button.setBackground(circleRipple(color, INK));
             Runnable action = actions[i];
             button.setOnClickListener(view -> {
@@ -815,7 +812,7 @@ public final class FloatingPetService extends Service {
         GradientDrawable mask = new GradientDrawable();
         mask.setShape(GradientDrawable.OVAL);
         mask.setColor(Color.WHITE);
-        return new RippleDrawable(ColorStateList.valueOf(0x448da2cc), circle, mask);
+        return new RippleDrawable(ColorStateList.valueOf(0x44f45d47), circle, mask);
     }
 
     private ImageButton newIcon(int icon, String label, boolean primary) {
@@ -826,7 +823,7 @@ public final class FloatingPetService extends Service {
         button.setPadding(dp(5), dp(5), dp(5), dp(5));
         button.setContentDescription(label);
         button.setTooltipText(label);
-        button.setBackground(circleRipple(primary ? COCOA : Color.TRANSPARENT, primary ? INK : 0));
+        button.setBackground(circleRipple(primary ? CORAL : Color.TRANSPARENT, primary ? INK : 0));
         return button;
     }
 
@@ -1051,6 +1048,7 @@ public final class FloatingPetService extends Service {
     }
 
     private void updateBubble() {
+        if (pet != null) pet.setPeekingFromRight(params.x > movementBounds().x / 2);
         if (bubble == null) return;
         boolean showQuick = !tucked && showingQuickMenu();
         boolean visible = !tucked && (alertActive || (!temporaryReminder && !showQuick && hasMusic && musicRequested));

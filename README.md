@@ -1,4 +1,4 @@
-# Ulya Android · 0.1.0
+# Ulya Android · 0.2.0
 
 Push proyek ke repo GitHub dengan GitHub Actions aktif untuk membangun APK di server GitHub. Workflow **Build Ulya debug APK** berjalan saat push ke `main` dan dapat dijalankan manual dari tab **Actions**. Setelah build sukses, unduh artefak **Ulya-debug**, ekstrak, lalu buka `Ulya-debug.apk` di HP.
 
@@ -29,7 +29,7 @@ Izin akses notifikasi Android terpisah dari izin Ulya untuk menampilkan notifika
 
 ## Tampilan Ulya
 
-Dashboard menggunakan palet navy, cocoa, dan mint dengan outline serta bayangan tegas. Buka **Karakter Ulya** untuk memilih **Ulya Klasik**, **Momo · Persik**, **Piko · Awan**, atau **Lumi · Bintang**. Pilihan tersimpan dan langsung dipakai di dashboard serta saat Ulya melayang. Kacamata dua warna adalah bagian dari karakter Ulya Klasik. Opsi bingkai tipis berlaku untuk karakter alternatif. Saat melayang, Ulya tampil langsung di atas layar dengan latar transparan. **Animasi bubble** mengatur gerakan ikon pintasan serta transisi kartu.
+Dashboard dan kontrol overlay menggunakan palet krem, coral, hijau, dan kuning Ulya. Buka **Karakter Ulya** untuk memilih **Frame Only**, **Soft Bean**, **Peek**, atau **Pocket Badge**. Pilihan tersimpan dan langsung dipakai di dashboard serta saat Ulya melayang. Peek menghadap ke tengah layar saat berganti sisi. **Animasi bubble** mengatur gerakan ikon pintasan serta transisi kartu.
 
 ## Menu cepat dan pengingat
 

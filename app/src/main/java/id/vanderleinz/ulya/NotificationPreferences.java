@@ -4,7 +4,6 @@ import android.content.Context;
 import android.content.SharedPreferences;
 
 final class NotificationPreferences {
-    static final String GLASSES = "andi_glasses";
     static final String CHARACTER = "andi_character";
     static final String BUBBLE_MOTION = "bubble_motion";
     static final String MUSIC_CARD_OPEN = "music_card_open";

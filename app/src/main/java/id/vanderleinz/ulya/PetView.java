@@ -4,7 +4,6 @@ import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Path;
-import android.graphics.drawable.Drawable;
 import android.os.SystemClock;
 import android.view.View;
 
@@ -16,14 +15,12 @@ final class PetView extends View {
     private final long born = SystemClock.uptimeMillis();
 
     private PetStyle style;
-    private Drawable body;
     private long lastTouch = born;
     private long reactionUntil;
     private boolean dragging;
-    private boolean glasses;
+    private boolean peekingFromRight;
     private boolean floating;
     private boolean staticPreview;
-    private int reaction;
 
     PetView(Context context) {
         super(context);
@@ -34,13 +31,12 @@ final class PetView extends View {
     void setCharacter(PetStyle style) {
         if (this.style == style) return;
         this.style = style;
-        body = getContext().getDrawable(style.body);
-        body.setBounds(0, 0, 120, 120);
         invalidate();
     }
 
-    void setGlasses(boolean enabled) {
-        glasses = enabled;
+    void setPeekingFromRight(boolean fromRight) {
+        if (peekingFromRight == fromRight) return;
+        peekingFromRight = fromRight;
         invalidate();
     }
 
@@ -56,7 +52,6 @@ final class PetView extends View {
 
     void react() {
         lastTouch = SystemClock.uptimeMillis();
-        reaction = (reaction + 1) % 3;
         reactionUntil = lastTouch + 1250;
         invalidate();
     }
@@ -96,17 +91,49 @@ final class PetView extends View {
             }
         }
 
-        if (style == PetStyle.CLASSIC) {
-            drawUlya(canvas, elapsed, reacting, asleep || blinking);
-        } else {
-            body.draw(canvas);
-            drawFace(canvas, reacting, asleep, blinking);
-            if (glasses) drawGlasses(canvas);
-        }
+        drawBody(canvas);
+        drawUlya(canvas, elapsed, reacting, asleep || blinking);
         canvas.restore();
 
         if (!staticPreview && isShown() && getWindowVisibility() == VISIBLE) {
             postInvalidateDelayed(asleep ? 100 : 40);
+        }
+    }
+
+    private void drawBody(Canvas canvas) {
+        if (style == PetStyle.CLASSIC) return;
+
+        line.reset();
+        switch (style) {
+            case SOFT_BEAN:
+                line.moveTo(7, 60);
+                line.cubicTo(8, 32, 26, 23, 46, 27);
+                line.cubicTo(59, 31, 64, 29, 75, 26);
+                line.cubicTo(97, 22, 112, 37, 113, 61);
+                line.cubicTo(116, 82, 101, 94, 82, 91);
+                line.cubicTo(72, 89, 68, 85, 60, 85);
+                line.cubicTo(51, 85, 47, 89, 36, 91);
+                line.cubicTo(18, 94, 4, 81, 7, 60);
+                break;
+            case PEEK:
+                float side = peekingFromRight ? -1f : 1f;
+                line.moveTo(60 - side * 54, 26);
+                line.cubicTo(60 + side * 6, 26, 60 + side * 53, 40, 60 + side * 53, 61);
+                line.cubicTo(60 + side * 53, 86, 60 + side * 6, 99, 60 - side * 54, 99);
+                break;
+            case POCKET_BADGE:
+                line.addCircle(60, 59, 55, Path.Direction.CW);
+                break;
+        }
+        line.close();
+        fill(style == PetStyle.POCKET_BADGE ? 0xffffd4a5 : 0xffffedd3);
+        canvas.drawPath(line, paint);
+        stroke(0xff402b32, 2.6f);
+        canvas.drawPath(line, paint);
+        if (style == PetStyle.SOFT_BEAN) {
+            fill(0xfff49981);
+            canvas.drawCircle(24, 81, 3.5f, paint);
+            canvas.drawCircle(96, 81, 3.5f, paint);
         }
     }
 
@@ -140,6 +167,8 @@ final class PetView extends View {
             fill(0xff24201c);
             canvas.drawOval(pupilX - 9, 51, pupilX + 9, 73, paint);
         }
+        stroke(0xff402b32, 6f);
+        canvas.drawCircle(frameX, 62, 21, paint);
         stroke(frameColor, 4.4f);
         canvas.drawCircle(frameX, 62, 21, paint);
     }
@@ -149,64 +178,6 @@ final class PetView extends View {
         line.reset();
         line.moveTo(x, y);
         line.quadTo(controlX, controlY, endX, endY);
-        canvas.drawPath(line, paint);
-    }
-
-    private void drawFace(Canvas canvas, boolean reacting, boolean asleep, boolean blinking) {
-        float y = style.eyeY;
-        float left = CENTER - style.eyeSpacing;
-        float right = CENTER + style.eyeSpacing;
-        drawEye(canvas, left, y, reacting, asleep || blinking);
-        drawEye(canvas, right, y, reacting, asleep || blinking);
-
-        float mouthY = y + 6f;
-        if (asleep || dragging || (reacting && reaction == 2)) {
-            fill(style.faceColor);
-            canvas.drawOval(57, mouthY - 1, 63, mouthY + 4, paint);
-        } else {
-            stroke(style.faceColor, 2.2f);
-            line.reset();
-            line.moveTo(55.5f, mouthY);
-            line.quadTo(CENTER, mouthY + (reacting ? 8 : 5.5f), 64.5f, mouthY);
-            canvas.drawPath(line, paint);
-        }
-
-        fill(style.cheekColor);
-        float cheekOffset = style == PetStyle.CLASSIC ? 4.5f : 5f;
-        canvas.drawOval(left - cheekOffset - 3.8f, y + 7f, left - cheekOffset + 3.8f, y + 10.5f, paint);
-        canvas.drawOval(right + cheekOffset - 3.8f, y + 7f, right + cheekOffset + 3.8f, y + 10.5f, paint);
-    }
-
-    private void drawEye(Canvas canvas, float x, float y, boolean reacting, boolean closed) {
-        if (closed) {
-            stroke(style.faceColor, 2.2f);
-            canvas.drawLine(x - 3, y, x + 3, y, paint);
-        } else if (reacting && reaction == 1) {
-            stroke(style.faceColor, 2.4f);
-            line.reset();
-            line.moveTo(x - 4, y + 1);
-            line.quadTo(x, y - 5, x + 4, y + 1);
-            canvas.drawPath(line, paint);
-        } else {
-            float width = style == PetStyle.CLASSIC ? 3.8f : 3f;
-            float height = (style == PetStyle.CLASSIC ? 6 : 3.8f) + (dragging ? 1.5f : 0);
-            fill(style.faceColor);
-            canvas.drawRoundRect(x - width, y - height, x + width, y + height, width, width, paint);
-        }
-    }
-
-    private void drawGlasses(Canvas canvas) {
-        float y = style.eyeY;
-        float width = style == PetStyle.CLASSIC ? 9.2f : 7.7f;
-        float left = CENTER - style.eyeSpacing;
-        float right = CENTER + style.eyeSpacing;
-        int frame = style == PetStyle.CLASSIC ? 0xffbd9f83 : (0x99000000 | (style.faceColor & 0x00ffffff));
-        stroke(frame, 1.55f);
-        canvas.drawRoundRect(left - width, y - 7.4f, left + width, y + 7.4f, 6f, 6f, paint);
-        canvas.drawRoundRect(right - width, y - 7.4f, right + width, y + 7.4f, 6f, 6f, paint);
-        line.reset();
-        line.moveTo(left + width, y);
-        line.quadTo(CENTER, y - 2.5f, right - width, y);
         canvas.drawPath(line, paint);
     }
 

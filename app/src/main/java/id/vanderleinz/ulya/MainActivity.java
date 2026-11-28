@@ -42,13 +42,13 @@ public final class MainActivity extends Activity {
     static final String ACTION_PERMISSIONS = "id.vanderleinz.ulya.PERMISSIONS";
     private static final int REQUEST_ANDI_NOTIFICATIONS = 1;
     private static final String ASKED_FOR_NOTIFICATIONS = "asked_for_notifications";
-    private static final int NAVY = 0xff142139;
-    private static final int PAPER = 0xfff3ecde;
+    private static final int INK = 0xff402b32;
+    private static final int PAPER = 0xffffe7cb;
     private static final int CREAM = 0xfffff9ed;
-    private static final int MUTED = 0xff48556b;
-    private static final int COCOA = 0xffedaf83;
-    private static final int MINT = 0xff77e3cf;
-    private static final int SKY = 0xffa4b9d4;
+    private static final int MUTED = 0xff684c48;
+    private static final int CORAL = 0xffffa28a;
+    private static final int SAGE = 0xffa8d2bf;
+    private static final int GOLD = 0xffffcf66;
     private Button toggle;
     private TextView status;
     private Button focus;
@@ -91,24 +91,24 @@ public final class MainActivity extends Activity {
         header.setGravity(Gravity.CENTER_VERTICAL);
         TextView title = heading("andi.", 34);
         header.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
-        status = label("", 13, NAVY);
+        status = label("", 13, INK);
         status.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
         status.setAccessibilityLiveRegion(TextView.ACCESSIBILITY_LIVE_REGION_POLITE);
         header.addView(status, new LinearLayout.LayoutParams(-2, -2));
         add(panel, header, -2, 0);
         android.view.View divider = new android.view.View(this);
-        divider.setBackgroundColor(NAVY);
+        divider.setBackgroundColor(INK);
         add(panel, divider, dp(2), 7);
 
         LinearLayout hero = new LinearLayout(this);
         hero.setGravity(Gravity.CENTER_VERTICAL);
         hero.setPadding(dp(14), dp(8), dp(9), dp(10));
-        hero.setBackground(surface(SKY, 12));
+        hero.setBackground(surface(GOLD, 12));
         hero.setMinimumHeight(dp(130));
         LinearLayout introduction = new LinearLayout(this);
         introduction.setOrientation(LinearLayout.VERTICAL);
         introduction.addView(heading("Hai, aku Ulya.", 29));
-        introduction.addView(label("Teman kecil di layar kamu.", 14, NAVY));
+        introduction.addView(label("Teman kecil di layar kamu.", 14, INK));
         hero.addView(introduction, new LinearLayout.LayoutParams(0, -2, 1));
         PetView preview = new PetView(this);
         preview.setContentDescription("Karakter Ulya. Ketuk untuk melihat ekspresinya.");
@@ -116,25 +116,18 @@ public final class MainActivity extends Activity {
         hero.addView(preview, new LinearLayout.LayoutParams(dp(108), dp(108)));
         add(panel, hero, -2, 15);
 
-        toggle = action("", MINT, this::toggleOverlay);
+        toggle = action("", SAGE, this::toggleOverlay);
         toggle.setGravity(Gravity.CENTER);
         add(panel, toggle, -2, 11);
         add(panel, heading("Pengaturan", 20), -2, 16);
 
         SharedPreferences settings = NotificationPreferences.get(this);
-        add(panel, action("Izin & panduan instalasi", COCOA, this::showPermissions), -2, 6);
+        add(panel, action("Izin & panduan instalasi", CORAL, this::showPermissions), -2, 6);
         add(panel, action("Pilih pintasan menu", CREAM, () -> chooseShortcuts(settings)), -2, 7);
         Button characters = action("", CREAM, () -> {});
         renderCharacter(characters, preview, NotificationPreferences.character(settings));
         characters.setOnClickListener(view -> chooseCharacter(settings, characters, preview));
         add(panel, characters, -2, 7);
-        Switch glasses = setting("Kacamata karakter alternatif", settings, NotificationPreferences.GLASSES, false);
-        preview.setGlasses(glasses.isChecked());
-        glasses.setOnCheckedChangeListener((button, checked) -> {
-            settings.edit().putBoolean(NotificationPreferences.GLASSES, checked).apply();
-            preview.setGlasses(checked);
-        });
-        add(panel, glasses, -2, 7);
         add(panel, setting("Animasi bubble", settings, NotificationPreferences.BUBBLE_MOTION, true), -2, 7);
 
         add(panel, heading("Notifikasi", 20), -2, 16);
@@ -143,7 +136,7 @@ public final class MainActivity extends Activity {
         add(panel, setting("Menepi saat keyboard terbuka", settings, NotificationPreferences.AUTO_TUCK, false), -2, 7);
 
         add(panel, heading("Produktivitas", 20), -2, 16);
-        add(panel, action("Kalender cepat", COCOA, this::showCalendar), -2, 6);
+        add(panel, action("Kalender cepat", CORAL, this::showCalendar), -2, 6);
         focus = action("", CREAM, this::toggleFocus);
         add(panel, focus, -2, 7);
 
@@ -318,7 +311,6 @@ public final class MainActivity extends Activity {
 
     private void chooseCharacter(SharedPreferences settings, Button picker, PetView preview) {
         PetStyle selected = NotificationPreferences.character(settings);
-        boolean glasses = settings.getBoolean(NotificationPreferences.GLASSES, false);
         ScrollView scroll = new ScrollView(this);
         LinearLayout catalog = new LinearLayout(this);
         catalog.setOrientation(LinearLayout.VERTICAL);
@@ -343,7 +335,7 @@ public final class MainActivity extends Activity {
             tile.setGravity(Gravity.CENTER_HORIZONTAL);
             tile.setPadding(dp(7), dp(4), dp(10), dp(10));
             tile.setBackground(new android.graphics.drawable.RippleDrawable(
-                    android.content.res.ColorStateList.valueOf(0x25142139), surface(active ? MINT : CREAM, 8), null));
+                    android.content.res.ColorStateList.valueOf(0x25402b32), surface(active ? SAGE : CREAM, 8), null));
             tile.setFocusable(true);
             tile.setContentDescription(style.label + (active ? ", sedang dipakai" : ""));
             tile.setAccessibilityDelegate(new android.view.View.AccessibilityDelegate() {
@@ -358,11 +350,10 @@ public final class MainActivity extends Activity {
 
             PetView thumbnail = new PetView(this);
             thumbnail.setStaticPreview();
-            thumbnail.setGlasses(glasses);
             thumbnail.setCharacter(style);
             thumbnail.setImportantForAccessibility(android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             tile.addView(thumbnail, new LinearLayout.LayoutParams(-1, dp(83)));
-            TextView name = label(style.label, 14, NAVY);
+            TextView name = label(style.label, 14, INK);
             name.setGravity(Gravity.CENTER);
             name.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
             name.setImportantForAccessibility(android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO);
@@ -660,7 +651,7 @@ public final class MainActivity extends Activity {
     }
 
     private TextView heading(String title, int size) {
-        TextView view = label(title, size, NAVY);
+        TextView view = label(title, size, INK);
         view.setTypeface(Typeface.create("sans-serif-black", Typeface.NORMAL));
         view.setLetterSpacing(-.045f);
         return view;
@@ -670,13 +661,13 @@ public final class MainActivity extends Activity {
         Button button = new Button(this);
         button.setAllCaps(false);
         button.setText(title);
-        button.setTextColor(NAVY);
+        button.setTextColor(INK);
         button.setTextSize(15);
         button.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         button.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
         button.setMinHeight(dp(48));
         button.setBackground(new android.graphics.drawable.RippleDrawable(
-                android.content.res.ColorStateList.valueOf(0x25142139), surface(color, 8), null));
+                android.content.res.ColorStateList.valueOf(0x25402b32), surface(color, 8), null));
         button.setPadding(dp(13), dp(8), dp(13), dp(10));
         button.setOnClickListener(view -> action.run());
         return button;
@@ -686,7 +677,7 @@ public final class MainActivity extends Activity {
         Switch toggle = new Switch(this);
         toggle.setText(title);
         toggle.setTextSize(15);
-        toggle.setTextColor(NAVY);
+        toggle.setTextColor(INK);
         toggle.setMinHeight(dp(48));
         toggle.setBackground(surface(CREAM, 8));
         toggle.setPadding(dp(13), dp(8), dp(13), dp(10));
@@ -696,9 +687,9 @@ public final class MainActivity extends Activity {
     }
 
     private android.graphics.drawable.LayerDrawable surface(int color, int radius) {
-        GradientDrawable offset = shape(NAVY, radius);
+        GradientDrawable offset = shape(INK, radius);
         GradientDrawable face = shape(color, radius);
-        face.setStroke(dp(2), NAVY);
+        face.setStroke(dp(2), INK);
         android.graphics.drawable.LayerDrawable background = new android.graphics.drawable.LayerDrawable(
                 new android.graphics.drawable.Drawable[]{offset, face});
         background.setLayerInset(0, dp(3), dp(3), 0, 0);
