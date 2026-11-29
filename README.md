@@ -1,4 +1,4 @@
-# Ulya Android · 0.2.2
+# Ulya Android · 0.2.3
 
 Push proyek ke repo GitHub dengan GitHub Actions aktif untuk membangun APK di server GitHub. Workflow **Build Ulya debug APK** berjalan saat push ke `main` dan dapat dijalankan manual dari tab **Actions**. Setelah build sukses, unduh artefak **Ulya-debug**, ekstrak, lalu buka `Ulya-debug.apk` di HP.
 

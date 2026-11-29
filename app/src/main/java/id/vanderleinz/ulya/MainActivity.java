@@ -40,7 +40,7 @@ public final class MainActivity extends Activity {
     static final String ACTION_LYRICS = "id.vanderleinz.ulya.LYRICS";
     static final String ACTION_CALENDAR = "id.vanderleinz.ulya.CALENDAR";
     static final String ACTION_PERMISSIONS = "id.vanderleinz.ulya.PERMISSIONS";
-    private static final int REQUEST_ANDI_NOTIFICATIONS = 1;
+    private static final int REQUEST_ULYA_NOTIFICATIONS = 1;
     private static final String ASKED_FOR_NOTIFICATIONS = "asked_for_notifications";
     private static final int INK = 0xff402b32;
     private static final int PAPER = 0xffffe7cb;
@@ -55,7 +55,7 @@ public final class MainActivity extends Activity {
     private AlertDialog permissionDialog;
     private Button overlayPermission;
     private Button listenerPermission;
-    private Button andiNotifications;
+    private Button ulyaNotifications;
     private Button exactAlarms;
     private Button accessibilityPermission;
     private Button lyricsPermission;
@@ -89,7 +89,7 @@ public final class MainActivity extends Activity {
 
         LinearLayout header = new LinearLayout(this);
         header.setGravity(Gravity.CENTER_VERTICAL);
-        TextView title = heading("andi.", 34);
+        TextView title = heading(getString(R.string.app_name), 34);
         header.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
         status = label("", 13, INK);
         status.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
@@ -403,7 +403,7 @@ public final class MainActivity extends Activity {
                 () -> openSetting(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, appUri())));
         listenerPermission = permissionRow(rows, "Pilih Ulya untuk menampilkan notifikasi masuk dan mengontrol musik.",
                 this::openNotificationAccess);
-        andiNotifications = permissionRow(rows, "Izinkan Ulya mengirim notifikasi pengingat dan statusnya.",
+        ulyaNotifications = permissionRow(rows, "Izinkan Ulya mengirim notifikasi pengingat dan statusnya.",
                 this::requestUlyaNotifications);
         if (Build.VERSION.SDK_INT >= 31) {
             exactAlarms = permissionRow(rows, "Aktifkan agar pengingat kalender bisa berbunyi tepat waktu.",
@@ -454,7 +454,7 @@ public final class MainActivity extends Activity {
                 : PhoneEvents.isConnected();
         setPermissionStatus(overlayPermission, "Tampil di atas aplikasi", Settings.canDrawOverlays(this));
         setPermissionStatus(listenerPermission, "Akses notifikasi dan musik", listening);
-        setPermissionStatus(andiNotifications, "Notifikasi dari Ulya", notifications.areNotificationsEnabled());
+        setPermissionStatus(ulyaNotifications, "Notifikasi dari Ulya", notifications.areNotificationsEnabled());
         if (exactAlarms != null) {
             setPermissionStatus(exactAlarms, "Alarm & pengingat", ReminderReceiver.canScheduleExact(this));
         }
@@ -495,7 +495,7 @@ public final class MainActivity extends Activity {
             if (!preferences.getBoolean(ASKED_FOR_NOTIFICATIONS, false)
                     || shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)) {
                 preferences.edit().putBoolean(ASKED_FOR_NOTIFICATIONS, true).apply();
-                requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQUEST_ANDI_NOTIFICATIONS);
+                requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQUEST_ULYA_NOTIFICATIONS);
                 return;
             }
         }
@@ -506,7 +506,7 @@ public final class MainActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        if (requestCode == REQUEST_ANDI_NOTIFICATIONS) renderPermissionStatus();
+        if (requestCode == REQUEST_ULYA_NOTIFICATIONS) renderPermissionStatus();
     }
 
     private void showInstallGuide() {
